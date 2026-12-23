@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Wedding of Susi Lia Indah &amp; Muhammad Nanda</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ================= AUDIO PLAYER ================= -->
+<audio id="bgm" loop preload="auto">
+    <source src="{{ url_for('static', filename='audio/cinta_terakhirku.mp3') }}" type="audio/mpeg">
+</audio>
+<button id="music-toggle" title="Play/Pause Musik" style="display:none;">🔇</button>
+
+<!-- ================= HALAMAN COVER ================= -->
+<section id="cover" class="screen active">
+    <div class="village-bg"></div>
+    <div class="cover-content">
+        <p class="cover-sub">THE WEDDING OF</p>
+        <h1 class="cover-title">Susi Lia Indah<br><span>&amp;</span><br>Muhammad Nanda</h1>
+        <p class="cover-date">31 . 12 . 25</p>
+        <button id="open-invitation" class="btn-pixel">Open Invitation</button>
+    </div>
+</section>
+
+<!-- ================= MODAL PILIH KARAKTER & KOSTUM ================= -->
+<div id="char-modal" class="modal">
+    <div class="modal-box pixel-panel">
+        <h3 class="pixel-title-small">Pilih Karaktermu:</h3>
+        <div class="char-options">
+            <div class="char-card" data-gender="male">
+                <canvas width="80" height="100" id="sprite-male"></canvas>
+                <p>Laki-Laki</p>
+            </div>
+            <div class="char-card" data-gender="female">
+                <canvas width="80" height="100" id="sprite-female"></canvas>
+                <p>Wanita</p>
+            </div>
+        </div>
+
+        <div id="costume-section" style="display:none; margin-top:14px;">
+            <p class="pixel-title-small" style="font-size:9px; margin-bottom:6px;">Pilih Kostum:</p>
+            <div id="costume-list" class="costume-list"></div>
+            <button id="confirm-char" class="btn-pixel" style="width:100%; margin-top:10px;">Masuk ke Desa</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= HALAMAN GAME / PETA DESA ================= -->
+<section id="game" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="welcome-dialog" class="dialog-box pixel-panel">
+        <div class="dialog-header">Susi &amp; Nanda</div>
+        <p>Selamat datang di undangan pernikahan kami. Silakan jelajahi desanya dan mampir ke setiap tempat yang bertanda. Jangan lupa singgah ke meja RSVP untuk mengonfirmasi kehadiran.</p>
+        <button id="start-explore" class="btn-pixel">Mulai Jelajahi</button>
+    </div>
+
+    <div id="joystick">
+        <div id="joystick-stick"></div>
+    </div>
+
+    <div id="key-hint">WASD / Panah / Joystick • Dekati gedung lalu tekan E</div>
+</section>
+
+<!-- ================= MODAL RSVP ================= -->
+<div id="rsvp-modal" class="modal">
+    <div class="modal-box pixel-panel">
+        <h3 class="pixel-title-small">Meja RSVP</h3>
+        <label>Nama Tamu</label>
+        <input type="text" id="rsvp-nama" placeholder="Nama Anda">
+        <label>Jumlah Tamu</label>
+        <input type="number" id="rsvp-jumlah" min="1" max="10" value="1">
+        <label>Status Kehadiran</label>
+        <select id="rsvp-status">
+            <option value="Hadir">Hadir</option>
+            <option value="Tidak Hadir">Tidak Hadir</option>
+        </select>
+        <button id="rsvp-submit" class="btn-pixel">Kirim RSVP</button>
+        <p id="rsvp-msg" class="modal-msg"></p>
+        <button class="btn-close" onclick="tutupModal('rsvp-modal')">Tutup</button>
+    </div>
+</div>
+
+<!-- ================= MODAL UCAPAN ================= -->
+<div id="ucapan-modal" class="modal">
+    <div class="modal-box pixel-panel">
+        <h3 class="pixel-title-small">Kirim Ucapan &amp; Doa</h3>
+        <label>Nama</label>
+        <input type="text" id="ucapan-nama" placeholder="Nama Anda">
+        <label>Ucapan</label>
+        <textarea id="ucapan-pesan" rows="3" placeholder="Tulis doa restu..."></textarea>
+        <button id="ucapan-submit" class="btn-pixel">Kirim</button>
+        <p id="ucapan-msg" class="modal-msg"></p>
+        <hr>
+        <div id="ucapan-list" class="ucapan-list"></div>
+        <button class="btn-close" onclick="tutupModal('ucapan-modal')">Tutup</button>
+    </div>
+</div>
+
+<!-- ================= MODAL PELAMINAN / PROFIL ================= -->
+<div id="profil-modal" class="modal">
+    <div class="modal-box pixel-panel" style="max-width:360px; max-height:82vh; overflow-y:auto; overflow-x:hidden;">
+        <h3 class="pixel-title-small">Pelaminan &amp; Profil</h3>
+
+        <div class="profil-grid">
+            <div class="profil-item">
+                <img src="{{ url_for('static', filename='img/mempelai_wanita.jpg') }}"
+                     class="foto-mempelai" alt="Mempelai Wanita">
+                <h4>Susi Lia Indah</h4>
+                <p>Putri Bpk Satiri &amp; Ibu Enung</p>
+            </div>
+            <div class="profil-item">
+                <img src="{{ url_for('static', filename='img/mempelai_pria.jpg') }}"
+                     class="foto-mempelai" alt="Mempelai Pria">
+                <h4>Muhammad Nanda</h4>
+                <p>Putra Bpk Nali(Alm) &amp; Ibu Maanih</p>
+            </div>
+        </div>
+
+        <p>
+            <b>Hari/Tanggal:</b> Kamis, 31 Desember 2025<br>
+            <b>Akad Nikah:</b> 09.00 WIB<br>
+            <b>Resepsi:</b> 10.00 WIB – Selesai<br>
+            <b>Lokasi:</b> Kp.Kemuning Rt01/Rw01 Kel.Kemuning Kec.Legok Kab.Tangerang
+        </p>
+
+        <p><b>Countdown:</b> <span id="countdown">-- Hari : -- Jam : -- Menit : -- Detik</span></p>
+
+        <div class="maps-links">
+            <a href="https://maps.app.goo.gl/bKKEA7srS9cLdSMS6" target="_blank" class="btn-pixel small">📍 Google Maps</a>
+        </div>
+
+        <hr>
+
+
+        <button class="btn-close" onclick="tutupModal('profil-modal')">Tutup</button>
+    </div>
+</div>
+
+<!-- ================= FUNGSI TUTUP GLOBAL ================= -->
+<script>
+function tutupModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+    if (window.state) window.state.activeModal = null;
+}
+</script>
+
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>
